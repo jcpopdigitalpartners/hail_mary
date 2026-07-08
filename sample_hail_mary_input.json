@@ -1,0 +1,11 @@
+{
+  "astronautName": "Ryland Grace",
+  "shipName": "Hail Mary",
+  "targetStar": "Tau Ceti",
+  "missionCommander": "Eva Stratt",
+  "crewManifest": [
+    { "name": "Ryland Grace", "role": "scientist", "status": "alive" },
+    { "name": "Commander Yao", "role": "pilot", "status": "deceased" },
+    { "name": "Engineer DuBois", "role": "engineer", "status": "deceased" }
+  ]
+}

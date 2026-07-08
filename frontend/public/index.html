@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Hail Mary — Conductor Mission</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <header>
+    <h1>Project Hail Mary</h1>
+    <p class="tagline">Conductor OSS · three acts · one choice</p>
+    <div id="status-bar" class="status-bar hidden">
+      <span id="ship-label"></span>
+      <span id="workflow-label"></span>
+      <span id="phase-label" class="phase"></span>
+    </div>
+  </header>
+
+  <main>
+    <aside class="crew-panel" id="crew-panel">
+      <h2>Mission</h2>
+      <dl id="mission-facts" class="mission-facts"></dl>
+      <h2 class="crew-heading">Crew</h2>
+      <ul id="crew-list"></ul>
+      <div id="mission-stats" class="muted"></div>
+    </aside>
+
+    <section class="story-panel">
+      <div id="error" class="error hidden"></div>
+      <div id="log" class="log"></div>
+
+      <div id="choice-panel" class="choice-panel hidden">
+        <h2>The Hail Mary</h2>
+        <p id="breach-brief" class="breach"></p>
+        <p class="prompt">Grace must choose:</p>
+        <div class="choices">
+          <button type="button" data-choice="return_earth">🌍 Return to Earth</button>
+          <button type="button" data-choice="rescue_rocky" class="canon">☄️ Rescue Rocky</button>
+        </div>
+        <label class="notes-label">
+          Grace's log entry (optional)
+          <textarea id="grace-notes" rows="2" placeholder="You do not need a bravery gene…"></textarea>
+        </label>
+      </div>
+
+      <div id="ending" class="ending hidden">
+        <h2 id="ending-title"></h2>
+        <p id="ending-text"></p>
+        <div id="ending-stats" class="ending-stats"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-start" class="primary">Launch mission</button>
+        <button type="button" id="btn-refresh" class="secondary hidden">Refresh</button>
+        <button type="button" id="btn-new" class="secondary hidden">New mission</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="conductor-status">Checking Conductor CLI…</span>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

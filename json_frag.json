@@ -1,0 +1,22 @@
+{
+    "name": "grace_internal_monologue",
+    "taskReferenceName": "grace_monologue_ref",
+    "type": "INLINE",
+    "inputParameters": {
+      "astronautName": "${workflow.input.astronautName}",
+      "evaluatorType": "graaljs",
+      "expression": "(function () { return { narration: $.astronautName + ' realizes the mission now depends entirely on him.' }; })()"
+    }
+}
+
+
+{
+    "name": "grace_mental_health_check",
+    "taskReferenceName": "grace_mental_health_ref",
+    "type": "INLINE",
+    "inputParameters": {
+      "astronautName": "${workflow.input.astronautName}",
+      "evaluatorType": "graaljs",
+      "expression": "(function () { return { narration: $.astronautName + ' has no one to talk to about his new friend, who is always in his ear.' }; })()"
+    }
+}

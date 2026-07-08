@@ -1,0 +1,54 @@
+{
+  "name": "hail_mary_emergency_probes",
+  "description": "Compensation workflow — if the main mission fails, still launch beetle probes with taumoeba (Conductor failureWorkflow / durable compensation)",
+  "version": 1,
+  "schemaVersion": 2,
+  "ownerEmail": "dev@example.com",
+  "timeoutPolicy": "ALERT_ONLY",
+  "timeoutSeconds": 3600,
+  "restartable": true,
+  "inputParameters": [
+    "workflowId",
+    "reason",
+    "failureTaskId"
+  ],
+  "tasks": [
+    {
+      "name": "log_mission_failure",
+      "taskReferenceName": "failure_log_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "workflowId": "${workflow.input.workflowId}",
+        "reason": "${workflow.input.reason}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { compensation: 'failureWorkflow', failedWorkflowId: $.workflowId, reason: $.reason || 'unknown', narration: 'Main mission workflow failed — compensation flow activates. Grace\\'s last act: get the science home.' }; })()"
+      }
+    },
+    {
+      "name": "emergency_probe_launch",
+      "taskReferenceName": "emergency_probes_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { probesLaunched: 4, payload: 'taumoeba_specimens + video_logs', destination: 'Earth / Sol', recipient: 'Eva Stratt', earthChance: 'survives_even_if_grace_does_not', narration: 'Beetle probes away on astrophage fuel. Stratt will know what to do.' }; })()"
+      }
+    },
+    {
+      "name": "end_compensation",
+      "taskReferenceName": "compensation_end_ref",
+      "type": "TERMINATE",
+      "inputParameters": {
+        "terminationStatus": "COMPLETED",
+        "terminationReason": "Emergency compensation — probes launched",
+        "workflowOutput": {
+          "compensationComplete": true,
+          "probes": "${emergency_probes_ref.output.result}",
+          "epilogue": "Earth may yet be saved, even if the Hail Mary does not return."
+        }
+      }
+    }
+  ],
+  "outputParameters": {
+    "compensation": "${emergency_probes_ref.output.result}"
+  }
+}

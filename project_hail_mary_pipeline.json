@@ -1,0 +1,329 @@
+{
+  "name": "project_hail_mary_pipeline",
+  "description": "Project Hail Mary orchestration — Act 1: Durable Execution (awakening), Act 2: Fork/Join (Grace & Rocky science), Act 3: Human-in-the-loop (the Hail Mary sacrifice)",
+  "version": 1,
+  "schemaVersion": 2,
+  "ownerEmail": "dev@example.com",
+  "timeoutPolicy": "ALERT_ONLY",
+  "timeoutSeconds": 2592000,
+  "restartable": true,
+  "failureWorkflow": "hail_mary_emergency_probes",
+  "inputParameters": [
+    "astronautName",
+    "shipName",
+    "targetStar",
+    "missionCommander",
+    "crewManifest"
+  ],
+  "inputTemplate": {
+    "astronautName": "Ryland Grace",
+    "shipName": "Hail Mary",
+    "targetStar": "Tau Ceti",
+    "missionCommander": "Eva Stratt",
+    "crewManifest": [
+      { "name": "Ryland Grace", "role": "scientist", "status": "alive" },
+      { "name": "Commander Yao", "role": "pilot", "status": "deceased" },
+      { "name": "Engineer DuBois", "role": "engineer", "status": "deceased" }
+    ]
+  },
+  "tasks": [
+    {
+      "name": "act1_title_card",
+      "taskReferenceName": "act1_title_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { act: 1, title: 'Awakening', conductorFeature: 'Durable Execution', narration: 'Conductor persists workflow state at every step — like Grace piecing memory back together after induced coma, the mission survives crashes and restarts.' }; })()"
+      }
+    },
+    {
+      "name": "wake_from_induced_coma",
+      "taskReferenceName": "coma_wake_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "astronautName": "${workflow.input.astronautName}",
+        "shipName": "${workflow.input.shipName}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { scene: 'med_bay', consciousness: 'fragmented', amnesia: true, narration: $.astronautName + ' gasps awake aboard the ' + $.shipName + '. Faces on the wall mean nothing. The sun is dying and he cannot remember why he is here.', persistedState: { step: 'coma_wake', timestamp: new Date().toISOString() } }; })()"
+      }
+    },
+    {
+      "name": "recover_memory_fragments",
+      "taskReferenceName": "memory_recovery_ref",
+      "type": "INLINE",
+      "retryLogic": "FIXED",
+      "retryCount": 3,
+      "retryDelaySeconds": 2,
+      "inputParameters": {
+        "astronautName": "${workflow.input.astronautName}",
+        "missionCommander": "${workflow.input.missionCommander}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { var fragments = ['middle_school_teacher', 'molecular_biologist', 'Project_Hail_Mary', 'astrophage', $.missionCommander + '_recruited_me']; var roll = Math.floor(Math.random() * 20) + 1; var recovered = roll >= 8; if (!recovered) throw new Error('Memory fragment lost — durable retry will replay this step'); return { memoryRoll: roll, fragmentsRecovered: recovered ? fragments : fragments.slice(0, 2), mission: 'Stop astrophage before Sol dims to extinction', narration: recovered ? 'Flashbacks crash in: Earth freezing. Three ships. One chance.' : 'partial recall only', persistedState: { step: 'memory_recovery', fragments: fragments.length } }; })()"
+      }
+    },
+    {
+      "name": "audit_crew_manifest",
+      "taskReferenceName": "crew_audit_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "crewManifest": "${workflow.input.crewManifest}",
+        "astronautName": "${workflow.input.astronautName}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { var alive = []; var deceased = []; for (var i = 0; i < $.crewManifest.length; i++) { var c = $.crewManifest[i]; if (c.status === 'alive') alive.push(c); else deceased.push(c); } var soleSurvivor = alive.length === 1 && alive[0].name === $.astronautName; return { alive: alive, deceased: deceased, soleSurvivor: soleSurvivor, narration: soleSurvivor ? 'Two bodies committed to the void. Grace is the scientist now — and the only one left.' : 'Crew status uncertain.', persistedState: { step: 'crew_audit', soleSurvivor: soleSurvivor } }; })()"
+      }
+    },
+    {
+      "name": "grace_internal_monologue",
+      "taskReferenceName": "grace_monologue_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "astronautName": "${workflow.input.astronautName}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { narration: $.astronautName + ' realizes the mission now depends entirely on him.' }; })()"
+      }
+    },
+    {
+      "name": "brief_solo_mission",
+      "taskReferenceName": "mission_brief_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "targetStar": "${workflow.input.targetStar}",
+        "astronautName": "${workflow.input.astronautName}",
+        "mission": "${memory_recovery_ref.output.result.mission}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { destination: $.targetStar, objective: 'Discover why Tau Ceti resists astrophage infection', scientist: $.astronautName, fuel: 'astrophage', act1Complete: true, narration: 'Act I closes: alone, oriented, committed. Workflow state durably recorded — a restart would resume from the last completed task, not from coma.', persistedState: { step: 'mission_brief', act: 1, status: 'COMPLETE' } }; })()"
+      }
+    },
+    {
+      "name": "act2_title_card",
+      "taskReferenceName": "act2_title_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { act: 2, title: 'Rocky', conductorFeature: 'Fork/Join Parallel Orchestration', narration: 'At Tau Ceti, Grace meets Rocky. Two species, two skill sets — Conductor FORK_JOIN runs independent branches in parallel, then JOIN merges their outputs into one cure.' }; })()"
+      }
+    },
+    {
+      "name": "first_contact_rocky",
+      "taskReferenceName": "first_contact_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "astronautName": "${workflow.input.astronautName}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { alienName: 'Rocky', homeworld: 'Erid (40 Eridani A)', shipMaterial: 'xenonite', communication: 'musical echolocation via xenonite translation sphere', bond: 'engineers united by extinction-level stakes', narration: 'An Eridian vessel docks. Rocky is the last of twenty-four. Grace builds a xenonite ball so they can work side by side without killing each other.' }; })()"
+      }
+    },
+    {
+      "name": "parallel_science_fork",
+      "taskReferenceName": "science_fork_ref",
+      "type": "FORK_JOIN",
+      "forkTasks": [
+        [
+          {
+            "name": "grace_study_adrian_atmosphere",
+            "taskReferenceName": "grace_science_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "astronautName": "${workflow.input.astronautName}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { var roll = Math.floor(Math.random() * 20) + 1 + 5; var dc = 14; var success = roll >= dc; return { branch: 'grace', planet: 'Adrian (Tau Ceti e)', discovery: success ? 'taumoeba — predator that eats astrophage' : 'inconclusive spectroscopy', scienceRoll: roll, dc: dc, success: success, specimen: success ? 'live_taumoeba_culture' : null, narration: success ? 'Grace isolates the organism that keeps Tau Ceti bright.' : 'Samples degrade before analysis completes.' }; })()"
+            }
+          },
+          {
+            "name": "grace_breed_taumoeba",
+            "taskReferenceName": "grace_breed_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "discovery": "${grace_science_ref.output.result}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { if (!$.discovery.success) return { branch: 'grace', bred: false, narration: 'Without a specimen, breeding stalls.' }; var generations = Math.floor(Math.random() * 6) + 8; return { branch: 'grace', bred: true, generations: generations, containment: 'xenonite_breeding_tanks', strain: 'engineered_taumoeba_v1', narration: 'Grace breeds taumoeba across ' + generations + ' generations in xenonite tanks.' }; })()"
+            }
+          }
+        ],
+        [
+          {
+            "name": "rocky_engineer_xenonite_systems",
+            "taskReferenceName": "rocky_engineering_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "evaluatorType": "graaljs",
+              "expression": "(function () { var roll = Math.floor(Math.random() * 20) + 1 + 4; var dc = 14; var success = roll >= dc; return { branch: 'rocky', skill: 'xenonite_mechanical_engineering', engineeringRoll: roll, dc: dc, success: success, deliverable: success ? 'pressurized_xenonite_work_pod + astrophage_transfer_manifold' : 'leaking manifold prototype', narration: success ? 'Rocky welds a xenonite habitat sphere and fuel routing Rocky can survive inside Grace\\'s ship.' : 'Atmosphere differential nearly costs Rocky everything.' }; })()"
+            }
+          },
+          {
+            "name": "rocky_specimen_recovery_maneuver",
+            "taskReferenceName": "rocky_rescue_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "engineering": "${rocky_engineering_ref.output.result}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { var crisis = Math.floor(Math.random() * 20) + 1; var rockySavedGrace = crisis >= 10; return { branch: 'rocky', crisisRoll: crisis, rockySavedGrace: rockySavedGrace, sacrifice: rockySavedGrace ? 'Rocky breached his xenonite pod to pull Grace from Adrian\\'s atmosphere' : 'Grace extracts them both at cost of fuel', narration: rockySavedGrace ? 'Rocky breaks protocol — and saves Grace at near-fatal cost.' : 'A fuel leak forces desperate ascent.' }; })()"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "name": "science_join",
+      "taskReferenceName": "science_join_ref",
+      "type": "JOIN",
+      "joinOn": [
+        "grace_breed_ref",
+        "rocky_rescue_ref"
+      ]
+    },
+    {
+      "name": "synthesize_dual_world_cure",
+      "taskReferenceName": "cure_synthesis_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "graceBreed": "${grace_breed_ref.output.result}",
+        "rockyEngineering": "${rocky_engineering_ref.output.result}",
+        "rockyRescue": "${rocky_rescue_ref.output.result}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { var graceOk = $.graceBreed.bred; var rockyOk = $.rockyEngineering.success; var bothReady = graceOk && rockyOk; var earthPayload = bothReady ? 'beetle_probes_loaded_with_taumoeba' : 'insufficient_specimens'; var eridPayload = bothReady ? 'astrophage_for_Rocky_return_trip' : 'none'; return { joinComplete: true, dualCureReady: bothReady, earthPayload: earthPayload, eridPayload: eridPayload, friendship: $.rockyRescue.rockySavedGrace ? 'sealed_by_sacrifice' : 'forged_in_crisis', act2Complete: true, narration: bothReady ? 'JOIN merges parallel branches: a cure for Earth and fuel for Erid. Act II complete.' : 'The JOIN reveals gaps — one branch underperformed.', forkJoinOutputs: { grace: $.graceBreed, rocky: $.rockyRescue } }; })()"
+      }
+    },
+    {
+      "name": "act3_title_card",
+      "taskReferenceName": "act3_title_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "evaluatorType": "graaljs",
+        "expression": "(function () { return { act: 3, title: 'The Hail Mary', conductorFeature: 'Human-in-the-Loop + SWITCH', narration: 'Taumoeba evolves past xenonite. Grace must choose: go home, or turn the ship around. A HUMAN task pauses the workflow until the decision is made — then SWITCH branches the finale.' }; })()"
+      }
+    },
+    {
+      "name": "detect_taumoeba_breach",
+      "taskReferenceName": "breach_detect_ref",
+      "type": "INLINE",
+      "inputParameters": {
+        "cure": "${cure_synthesis_ref.output.result}",
+        "evaluatorType": "graaljs",
+        "expression": "(function () { var evolved = $.cure.dualCureReady; var breach = evolved; return { taumoebaEvolved: true, xenoniteCompromised: breach, graceFuelAtRisk: breach, rockyShipAtRisk: breach, rockyShipMaterial: 'xenonite_hull', narration: breach ? 'The strain ate through xenonite. Rocky\\'s ship will be consumed. Grace\\'s astrophage tanks are leaking.' : 'Containment holds — for now.', crisisLevel: breach ? 'existential' : 'managed' }; })()"
+      }
+    },
+    {
+      "name": "grace_sacrifice_choice",
+      "taskReferenceName": "sacrifice_choice_ref",
+      "type": "HUMAN",
+      "inputParameters": {
+        "breach": "${breach_detect_ref.output.result}",
+        "cure": "${cure_synthesis_ref.output.result}",
+        "instructions": "Grace's Hail Mary decision. Complete with {\"choice\":\"return_earth|rescue_rocky\",\"graceNotes\":\"optional reasoning\"}. return_earth = send probes, pilot home. rescue_rocky = turn ship around, save Erid."
+      }
+    },
+    {
+      "name": "resolve_hail_mary_choice",
+      "taskReferenceName": "finale_switch_ref",
+      "type": "SWITCH",
+      "evaluatorType": "value-param",
+      "expression": "choice",
+      "inputParameters": {
+        "choice": "${sacrifice_choice_ref.output.choice}"
+      },
+      "decisionCases": {
+        "return_earth": [
+          {
+            "name": "launch_beetle_probes_solo",
+            "taskReferenceName": "solo_return_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "graceNotes": "${sacrifice_choice_ref.output.graceNotes}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { return { path: 'return_earth', probesLaunched: 4, taumoebaDelivered: true, rockyFate: 'stranded', earthSaved: true, narration: 'Grace launches beetle probes toward Sol and charts a course home. Earth will live. Rocky drifts alone.' }; })()"
+            }
+          },
+          {
+            "name": "end_solo_return",
+            "taskReferenceName": "solo_end_ref",
+            "type": "TERMINATE",
+            "inputParameters": {
+              "terminationStatus": "COMPLETED",
+              "terminationReason": "Mission complete — Grace returns to Earth",
+              "workflowOutput": {
+                "finale": "return_earth",
+                "earthSaved": true,
+                "rockySaved": false,
+                "epilogue": "${solo_return_ref.output.result.narration}"
+              }
+            }
+          }
+        ],
+        "rescue_rocky": [
+          {
+            "name": "execute_hail_mary_turn",
+            "taskReferenceName": "hail_mary_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "graceNotes": "${sacrifice_choice_ref.output.graceNotes}",
+              "astronautName": "${workflow.input.astronautName}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { return { path: 'rescue_rocky', shipTurned: true, probesLaunched: 4, taumoebaToEarth: true, rockyRecovered: true, destination: 'Erid', narration: $.astronautName + ' sends the beetles to Stratt, spins the Hail Mary around, and closes on Rocky\\'s dying ship. You do not need a bravery gene — you need someone to be brave for.' }; })()"
+            }
+          },
+          {
+            "name": "deliver_cure_to_both_worlds",
+            "taskReferenceName": "dual_victory_ref",
+            "type": "INLINE",
+            "inputParameters": {
+              "hailMary": "${hail_mary_ref.output.result}",
+              "evaluatorType": "graaljs",
+              "expression": "(function () { return { earthSaved: true, eridSaved: true, solBrightness: 'restored', rockyHomeward: true, graceOnErid: true, epilogue: 'Years later: Sol burns steady. Rocky teaches Eridian children. Grace lectures on nitrogen bonds. Two stars saved by one friendship.', renown: 'Hero of two worlds' }; })()"
+            }
+          },
+          {
+            "name": "end_hail_mary_finale",
+            "taskReferenceName": "finale_end_ref",
+            "type": "TERMINATE",
+            "inputParameters": {
+              "terminationStatus": "COMPLETED",
+              "terminationReason": "Hail Mary complete — both worlds saved",
+              "workflowOutput": {
+                "finale": "rescue_rocky",
+                "earthSaved": true,
+                "rockySaved": true,
+                "epilogue": "${dual_victory_ref.output.result.epilogue}",
+                "hailMary": "${hail_mary_ref.output.result}"
+              }
+            }
+          }
+        ]
+      },
+      "defaultCase": [
+        {
+          "name": "default_rescue_rocky_canon",
+          "taskReferenceName": "canon_default_ref",
+          "type": "INLINE",
+          "inputParameters": {
+            "evaluatorType": "graaljs",
+            "expression": "(function () { return { path: 'rescue_rocky', note: 'No choice provided — defaulting to film canon', narration: 'Grace turns the ship. The probes are already away.' }; })()"
+          }
+        },
+        {
+          "name": "end_canon_finale",
+          "taskReferenceName": "canon_end_ref",
+          "type": "TERMINATE",
+          "inputParameters": {
+            "terminationStatus": "COMPLETED",
+            "terminationReason": "Canon finale — rescue Rocky",
+            "workflowOutput": {
+              "finale": "rescue_rocky",
+              "earthSaved": true,
+              "rockySaved": true,
+              "epilogue": "${canon_default_ref.output.result.narration}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "outputParameters": {
+    "astronautName": "${workflow.input.astronautName}",
+    "shipName": "${workflow.input.shipName}",
+    "act1Mission": "${mission_brief_ref.output.result}",
+    "act2Cure": "${cure_synthesis_ref.output.result}",
+    "act3Choice": "${sacrifice_choice_ref.output.choice}",
+    "finaleSummary": "${cure_synthesis_ref.output.result.narration}"
+  }
+}
