@@ -32,7 +32,7 @@ app.post("/api/mission/start", async (req, res) => {
     await ensureWorkflowsRegistered();
     const inputFile = req.body?.inputFile || "sample_hail_mary_input.json";
     const workflowId = await startMission(inputFile);
-    const execution = await getExecution(workflowId);
+    const execution = await getExecution(workflowId, { fresh: true });
     res.json(buildMissionState(execution));
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -62,7 +62,7 @@ app.post("/api/mission/:id/choose", async (req, res) => {
     let execution;
     for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, 300));
-      execution = await getExecution(req.params.id);
+      execution = await getExecution(req.params.id, { fresh: true });
       if (execution.status !== "RUNNING") break;
       const finale = execution.tasks?.find((t) => t.referenceTaskName === "finale_switch_ref");
       if (finale?.status === "COMPLETED") break;
